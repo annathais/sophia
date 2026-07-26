@@ -3,7 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Convite — 15 anos da Sophia</title>
+<title>Convite - 15 anos da Sophia</title>
+<meta name="description" content="Você está convidada(o) para celebrar os 15 anos da Sophia! 18 de setembro de 2026, às 19h.">
+<meta name="theme-color" content="#8a5f9c">
+
+<!-- Prévia bonita ao compartilhar no WhatsApp / redes sociais -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="15 anos da Sophia">
+<meta property="og:title" content="Sophia - Meus 15 anos 💜">
+<meta property="og:description" content="Você está convidada(o) para celebrar comigo! 18 de setembro de 2026, às 19h.">
+<meta property="og:image" content="https://15anos-sophia.netlify.app/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://15anos-sophia.netlify.app/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sophia - Meus 15 anos 💜">
+<meta name="twitter:description" content="Você está convidada(o) para celebrar comigo! 18 de setembro de 2026, às 19h.">
+<meta name="twitter:image" content="https://15anos-sophia.netlify.app/assets/og-image.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Parisienne&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -46,6 +64,26 @@
     object-position:center;
   }
 
+/* Em telas largas, apresenta o convite como um cartão vertical centralizado,
+     já que o destino é ser aberto num celular */
+  @media (min-width:640px){
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(160deg, #2a1f30, #1d1520);
+      padding:32px 0;
+    }
+    .hero{
+      width:min(94vw, 430px);
+      height:min(92vh, 860px);
+      min-height:0;
+      border-radius:28px;
+      box-shadow:0 30px 80px rgba(0,0,0,.5);
+    }
+  }
+
   .sound-toggle{
     position:absolute;
     top:20px; right:20px;
@@ -81,37 +119,70 @@
 
   .invite-overlay{
     position:absolute;
-    inset:0;
+    top:50%;
+    left:50%;
+
+    /* 👇 AJUSTE AQUI o tamanho do retângulo/container */
+    width:min(90vw, 380px);
+    height:min(85vh, 640px);
+
+    transform:translate(-50%,-50%) scale(var(--ov-scale));
+    transform-origin:center center;
     z-index:3;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    padding:6vh 6vw 5vh;
-    overflow-y:auto;
-    background:
-      radial-gradient(120% 90% at 50% 10%, rgba(234,217,240,.35), transparent 60%),
-      linear-gradient(to top, var(--scrim) 0%, rgba(245,238,248,.72) 40%, rgba(245,238,248,.35) 68%, rgba(245,238,248,.1) 88%);
+    border-radius:24px;
+    overflow:hidden;                 /* corta o conteúdo nas bordas arredondadas */
+    box-shadow:0 24px 70px rgba(74,47,87,.35);
     --ov-opacity: 0;
     --ov-scale: 0.32;
     opacity:var(--ov-opacity);
-    transform:scale(var(--ov-scale));
-    transform-origin:center center;
     pointer-events:none;
     cursor:default;
     will-change:transform, opacity;
   }
   .invite-overlay.show{pointer-events:auto;}
 
+  .corner-art{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+  }
+
+  .card-content{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    text-align:center;
+    width:100%;
+    height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:smooth;
+    padding:clamp(20px, 6vh, 48px) 6vw clamp(28px, 6vh, 56px);
+  }
+  /* Elementos de largura/forma fixa não devem esticar — só se auto-centralizar */
+  .card-content > .locket,
+  .card-content > .cta{
+    align-self:center;
+    width:auto;
+    flex-shrink:0;
+  }
+
   .locket{
     width:clamp(150px, 24vw, 220px);
     height:clamp(150px, 24vw, 220px);
+    aspect-ratio:1 / 1;
+    flex-shrink:0;          /* 👈 a chave da solução */
     border-radius:50%;
     padding:5px;
-    background:linear-gradient(155deg, var(--gold-soft), var(--gold) 55%, #8a6c3d);
-    box-shadow:0 10px 34px rgba(90,63,94,.28);
-    margin-bottom:16px;
+    background:...;
+    box-shadow:...;
+    margin:0 auto 16px;
   }
   .locket img{
     width:100%;height:100%;
@@ -254,6 +325,38 @@
     color:var(--lilac-deep);
   }
 
+  /* Telas bem estreitas (celulares pequenos) */
+  @media (max-width:380px){
+    .card-content{padding:16px 5vw 24px;}
+    .locket{width:clamp(110px, 26vw, 150px); height:clamp(110px, 26vw, 150px); margin-bottom:12px;}
+    .host-name{font-size:clamp(40px, 13vw, 60px);}
+    .host-sub{letter-spacing:.4em; margin:2px 0 14px;}
+    .guest-name{font-size:clamp(22px, 6.5vw, 32px);}
+    .message{font-size:clamp(15px, 3.6vw, 18px); margin:0 0 16px;}
+    .info{gap:14px 20px; margin:0 0 20px;}
+    .gifts{margin:0 0 22px;}
+    .gift-list li{font-size:14px; padding:6px 14px;}
+    .cta{padding:12px 24px; font-size:13px;}
+  }
+
+  /* Telas muito baixas ou em modo paisagem (aproveita a rolagem, reduz respiro vertical) */
+  @media (max-height:560px){
+    .card-content{padding:14px 6vw 20px;}
+    .locket{width:clamp(90px, 18vh, 140px); height:clamp(90px, 18vh, 140px); margin-bottom:10px;}
+    .host-sub{margin:2px 0 10px;}
+    .message{margin:0 0 14px;}
+    .divider{margin:0 0 14px;}
+    .info{margin:0 0 18px;}
+    .gifts{margin:0 0 20px;}
+    .signature{margin-top:14px;}
+  }
+
+  /* Tablets e telas médias: cartão um pouco mais largo, texto com mais respiro */
+  @media (min-width:640px) and (min-height:700px){
+    .card-content{padding:44px 8vw 48px;}
+    .message{max-width:360px;}
+  }
+
   @media (max-width:420px){
     .info{gap:16px 24px;}
     .locket{width:130px;height:130px;}
@@ -274,52 +377,54 @@
   <div class="skip-hint" id="skipHint">toque para continuar</div>
 
   <div class="invite-overlay" id="overlay">
-    <div class="locket">
-      <img src="sofia.jpg" alt="Foto da aniversariante Sophia">
-    </div>
-
-    <h1 class="host-name">Sophia</h1>
-    <p></p>
-    <p class="host-sub">15 anos</p>
-
-    <p class="eyebrow">Um convite especial para</p>
-    <h2 class="guest-name" id="guestName">Você</h2>
-
-    <p class="message">
-      “Quero convidar você para um momento muito especial: a minha festa de 15 anos! Espero contar com a sua presença para celebrarmos juntos essa noite inesquecível.”
-    </p>
-
-    <div class="divider"><span>✦</span></div>
-
-    <div class="info">
-      <div class="info-item">
-        <div class="label">Data</div>
-        <div class="value">18 de setembro de 2026</div>
-        <div class="value">19h</div>
+    <div class="card-content">
+      <div class="locket">
+        <img src="sofia.jpg" alt="Foto da aniversariante Sophia">
       </div>
-      <div class="info-item">
-        <div class="label">Endereço</div>
-        <div class="value">SINPROSAN<br>Alameda 31, 181 – Aeroporto Velho</div>
+
+      <h1 class="host-name">Sophia</h1>
+      <p></p>
+      <p class="host-sub">15 anos</p>
+
+      <p class="eyebrow">Um convite especial para</p>
+      <h2 class="guest-name" id="guestName">Você</h2>
+
+      <p class="message">
+        “Quero convidar você para um momento muito especial: a minha festa de 15 anos! Espero contar com a sua presença para celebrarmos juntos essa noite inesquecível.”
+      </p>
+
+      <div class="divider"><span>✦</span></div>
+
+      <div class="info">
+        <div class="info-item">
+          <div class="label">Data</div>
+          <div class="value">18 de setembro de 2026</div>
+          <div class="value">19h</div>
+        </div>
+        <div class="info-item">
+          <div class="label">Endereço</div>
+          <div class="value">SINPROSAN<br>Alameda 31, 181 – Aeroporto Velho</div>
+        </div>
       </div>
+
+      <div class="gifts">
+        <div class="label">Opções de presente</div>
+        <ul class="gift-list">
+          <li>Roupas - Tam. M ou 38</li>
+          <li>Maquiagem</li>
+          <li>Sapato nº 38</li>
+          <li>Bolsa</li>
+          <li>Acessórios</li>
+        </ul>
+      </div>
+
+      <a class="cta" id="confirmBtn" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 32 32"><path d="M16.004 3C9.376 3 4 8.373 4 15c0 2.383.688 4.607 1.875 6.478L4 29l7.72-1.837A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.627 28 15S22.63 3 16.004 3zm0 21.7a9.63 9.63 0 0 1-4.92-1.35l-.353-.21-4.58 1.09 1.12-4.46-.23-.365A9.66 9.66 0 1 1 25.66 15c0 5.354-4.34 9.7-9.656 9.7zm5.29-7.24c-.29-.145-1.71-.845-1.975-.94-.265-.096-.458-.145-.652.145-.193.29-.747.94-.916 1.134-.168.193-.337.217-.626.072-.29-.145-1.223-.45-2.33-1.436-.86-.767-1.44-1.715-1.61-2.005-.168-.29-.018-.446.127-.59.13-.13.29-.338.435-.507.145-.168.193-.29.29-.483.096-.193.048-.363-.024-.507-.072-.145-.652-1.57-.894-2.15-.235-.564-.474-.488-.652-.497-.168-.008-.36-.01-.554-.01-.193 0-.507.072-.773.363-.265.29-1.012.99-1.012 2.414 0 1.424 1.036 2.8 1.18 2.994.145.193 2.04 3.115 4.945 4.368.69.298 1.23.476 1.65.61.693.22 1.323.19 1.822.115.556-.083 1.71-.7 1.952-1.375.242-.676.242-1.255.169-1.375-.072-.12-.265-.193-.555-.338z"/></svg>
+        Confirmar presença
+      </a>
+
+      <div class="signature">com carinho, Sophia</div>
     </div>
-
-    <div class="gifts">
-      <div class="label">Opções de presente</div>
-      <ul class="gift-list">
-        <li>Roupas — Tam. M ou 38</li>
-        <li>Maquiagem</li>
-        <li>Sapato nº 38</li>
-        <li>Bolsa</li>
-        <li>Acessórios</li>
-      </ul>
-    </div>
-
-    <a class="cta" id="confirmBtn" href="#" target="_blank" rel="noopener">
-      <svg viewBox="0 0 32 32"><path d="M16.004 3C9.376 3 4 8.373 4 15c0 2.383.688 4.607 1.875 6.478L4 29l7.72-1.837A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.627 28 15S22.63 3 16.004 3zm0 21.7a9.63 9.63 0 0 1-4.92-1.35l-.353-.21-4.58 1.09 1.12-4.46-.23-.365A9.66 9.66 0 1 1 25.66 15c0 5.354-4.34 9.7-9.656 9.7zm5.29-7.24c-.29-.145-1.71-.845-1.975-.94-.265-.096-.458-.145-.652.145-.193.29-.747.94-.916 1.134-.168.193-.337.217-.626.072-.29-.145-1.223-.45-2.33-1.436-.86-.767-1.44-1.715-1.61-2.005-.168-.29-.018-.446.127-.59.13-.13.29-.338.435-.507.145-.168.193-.29.29-.483.096-.193.048-.363-.024-.507-.072-.145-.652-1.57-.894-2.15-.235-.564-.474-.488-.652-.497-.168-.008-.36-.01-.554-.01-.193 0-.507.072-.773.363-.265.29-1.012.99-1.012 2.414 0 1.424 1.036 2.8 1.18 2.994.145.193 2.04 3.115 4.945 4.368.69.298 1.23.476 1.65.61.693.22 1.323.19 1.822.115.556-.083 1.71-.7 1.952-1.375.242-.676.242-1.255.169-1.375-.072-.12-.265-.193-.555-.338z"/></svg>
-      Confirmar presença
-    </a>
-
-    <div class="signature">com carinho, Sophia</div>
   </div>
 </section>
 
@@ -332,8 +437,8 @@
     fallbackGuestName: "Você",
     // Janela do vídeo (em segundos) em que o convite "cresce" na tela,
     // acompanhando o papel saindo do envelope até ocupar a tela cheia.
-    revealStart: 5.4,
-    revealFull: 9.6
+    revealStart: 1.7,
+    revealFull: 9.5
   };
   // -----------------------------------
 
