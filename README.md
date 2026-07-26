@@ -5,27 +5,6 @@
 - `gerar-links.html` — ferramenta para gerar o link personalizado de cada convidado
 - `video.mp4` e `sofia.jpg` — mídias usadas no convite
 
-## Antes de publicar
-O número de WhatsApp já está configurado (+55 93 9125-6955). Se precisar trocar, abra
-`index.html`, procure o bloco `CONFIG` no final do arquivo (dentro de `<script>`):
-
-```js
-const CONFIG = {
-  whatsappNumber: "5593912565955",   // +55 93 9125-6955 — troque se precisar
-  hostFirstName: "Sophia",
-  fallbackGuestName: "Você",
-  revealStart: 5.4,   // segundo do vídeo em que o papel começa a sair do envelope
-  revealFull: 9.6      // segundo em que o papel ocupa a tela cheia
-};
-```
-
-O convite (nome do convidado, mensagem, data, horário, endereço e presentes) começa
-pequeno e cresce em sincronia com o papel saindo do envelope no vídeo, até ocupar a
-tela cheia por volta do segundo 9.6. Se ajustar ou trocar o vídeo, é só mudar
-`revealStart`/`revealFull` para os novos tempos.
-
-O número de WhatsApp deve ter só dígitos, com código do país + DDD, exemplo: `5593912345678`.
-
 ## Como funciona a personalização
 O nome do convidado vem da própria URL, sem precisar de banco de dados:
 
