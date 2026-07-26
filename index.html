@@ -64,7 +64,7 @@
     object-position:center;
   }
 
-/* Em telas largas, apresenta o convite como um cartão vertical centralizado,
+  /* Em telas largas, apresenta o convite como um cartão vertical centralizado,
      já que o destino é ser aberto num celular */
   @media (min-width:640px){
     body{
@@ -117,6 +117,14 @@
   }
   @keyframes hintIn{to{opacity:1;}}
 
+  /* ============================================================
+     MOLDURA / RETÂNGULO DO CONVITE
+     -> Ajuste width/height abaixo para definir o tamanho do cartão.
+     -> Fica transparente (sem background) para mostrar o vídeo atrás.
+     -> container-type:inline-size faz as unidades cqw/cqh (usadas em
+        todo o conteúdo interno) serem relativas a ESTA moldura, e não
+        à tela inteira — é isso que resolve o texto cortado/estreito.
+     ============================================================ */
   .invite-overlay{
     position:absolute;
     top:50%;
@@ -124,14 +132,19 @@
 
     /* 👇 AJUSTE AQUI o tamanho do retângulo/container */
     width:min(90vw, 380px);
-    height:min(85vh, 640px);
+    height:min(80vh, 640px);
 
     transform:translate(-50%,-50%) scale(var(--ov-scale));
     transform-origin:center center;
     z-index:3;
     border-radius:24px;
-    overflow:hidden;                 /* corta o conteúdo nas bordas arredondadas */
-    box-shadow:0 24px 70px rgba(74,47,87,.35);
+    overflow:hidden;
+    container-type:inline-size;
+    container-name:invite;
+
+    /* moldura transparente — sem cor de fundo própria */
+    background:transparent;
+
     --ov-opacity: 0;
     --ov-scale: 0.32;
     opacity:var(--ov-opacity);
@@ -149,12 +162,15 @@
     pointer-events:none;
   }
 
+  /* ============================================================
+     CONTEÚDO — ocupa 100% da moldura acima e rola por dentro dela
+     ============================================================ */
   .card-content{
     position:relative;
     z-index:1;
     display:flex;
     flex-direction:column;
-    align-items:stretch;
+    align-items:center;
     justify-content:flex-start;
     text-align:center;
     width:100%;
@@ -163,8 +179,18 @@
     overflow-x:hidden;
     -webkit-overflow-scrolling:touch;
     scroll-behavior:smooth;
-    padding:clamp(20px, 6vh, 48px) 6vw clamp(28px, 6vh, 56px);
+    padding:clamp(20px, 6cqh, 48px) 6cqw clamp(28px, 6cqh, 56px);
+
+    /* esconde a barra de rolagem visualmente, mantendo o scroll funcional */
+    scrollbar-width:none;        /* Firefox */
+    -ms-overflow-style:none;     /* IE/Edge antigos */
   }
+  .card-content::-webkit-scrollbar{
+    display:none;                /* Chrome, Safari, navegador do WhatsApp */
+    width:0;
+    height:0;
+  }
+
   /* Elementos de largura/forma fixa não devem esticar — só se auto-centralizar */
   .card-content > .locket,
   .card-content > .cta{
@@ -174,14 +200,14 @@
   }
 
   .locket{
-    width:clamp(150px, 24vw, 220px);
-    height:clamp(150px, 24vw, 220px);
+    width:clamp(120px, 24cqw, 220px);
+    height:clamp(120px, 24cqw, 220px);
     aspect-ratio:1 / 1;
-    flex-shrink:0;          /* 👈 a chave da solução */
+    flex-shrink:0;
     border-radius:50%;
     padding:5px;
-    background:...;
-    box-shadow:...;
+    background:linear-gradient(155deg, var(--gold-soft), var(--gold) 55%, #8a6c3d);
+    box-shadow:0 10px 34px rgba(90,63,94,.28);
     margin:0 auto 16px;
   }
   .locket img{
@@ -194,16 +220,17 @@
 
   .host-name{
     font-family:'Parisienne',cursive;
-    font-size:clamp(52px, 12vw, 92px);
+    font-size:clamp(44px, 12cqw, 92px);
     line-height:1;
     margin:0;
     color:var(--lilac-deep);
     text-shadow:0 2px 14px rgba(138,95,156,.18);
+    max-width:100%;
   }
 
   .host-sub{
     font-family:'Jost',sans-serif;
-    font-size:13px;
+    font-size:clamp(11px, 3cqw, 13px);
     letter-spacing:.5em;
     text-transform:uppercase;
     color:var(--gold);
@@ -212,7 +239,7 @@
 
   .eyebrow{
     font-family:'Jost',sans-serif;
-    font-size:12px;
+    font-size:clamp(10px, 2.6cqw, 12px);
     letter-spacing:.32em;
     text-transform:uppercase;
     color:var(--lilac-deep);
@@ -221,25 +248,26 @@
 
   .guest-name{
     font-family:'Parisienne',cursive;
-    font-size:clamp(26px, 5.5vw, 40px);
+    font-size:clamp(24px, 5.5cqw, 40px);
     line-height:1.1;
     margin:0 0 14px;
     color:var(--plum-text);
+    max-width:100%;
   }
 
   .message{
     font-family:'Cormorant Garamond',serif;
     font-style:italic;
     font-weight:500;
-    font-size:clamp(17px, 2.6vw, 22px);
+    font-size:clamp(15px, 2.6cqw, 22px);
     line-height:1.55;
-    max-width:520px;
+    max-width:90%;
     color:var(--plum-text);
     margin:0 0 22px;
   }
 
   .divider{
-    display:flex; align-items:center; gap:12px;
+    display:flex; align-items:center; justify-content:center; gap:12px;
     color:var(--gold);
     margin:0 0 22px;
   }
@@ -256,6 +284,7 @@
     justify-content:center;
     gap:24px 40px;
     margin:0 0 26px;
+    width:100%;
   }
   .info-item{max-width:280px;}
   .info-item .label{
@@ -264,7 +293,7 @@
   }
   .info-item .value{
     font-family:'Cormorant Garamond',serif;
-    font-size:19px;
+    font-size:clamp(16px, 3.4cqw, 19px);
     line-height:1.4;
     color:var(--plum-text);
   }
@@ -276,7 +305,8 @@
 
   .gifts{
     margin:0 0 30px;
-    max-width:460px;
+    max-width:100%;
+    width:100%;
   }
   .gifts .label{
     font-size:11px; letter-spacing:.24em; text-transform:uppercase;
@@ -288,7 +318,7 @@
   }
   .gift-list li{
     font-family:'Cormorant Garamond',serif;
-    font-size:16px;
+    font-size:clamp(13px, 3cqw, 16px);
     color:var(--lilac-deep);
     border:1px solid var(--lilac);
     background:rgba(255,255,255,.55);
@@ -327,22 +357,19 @@
 
   /* Telas bem estreitas (celulares pequenos) */
   @media (max-width:380px){
-    .card-content{padding:16px 5vw 24px;}
-    .locket{width:clamp(110px, 26vw, 150px); height:clamp(110px, 26vw, 150px); margin-bottom:12px;}
-    .host-name{font-size:clamp(40px, 13vw, 60px);}
+    .card-content{padding:16px 5cqw 24px;}
+    .locket{margin-bottom:12px;}
     .host-sub{letter-spacing:.4em; margin:2px 0 14px;}
-    .guest-name{font-size:clamp(22px, 6.5vw, 32px);}
-    .message{font-size:clamp(15px, 3.6vw, 18px); margin:0 0 16px;}
+    .message{margin:0 0 16px;}
     .info{gap:14px 20px; margin:0 0 20px;}
     .gifts{margin:0 0 22px;}
-    .gift-list li{font-size:14px; padding:6px 14px;}
     .cta{padding:12px 24px; font-size:13px;}
   }
 
   /* Telas muito baixas ou em modo paisagem (aproveita a rolagem, reduz respiro vertical) */
   @media (max-height:560px){
-    .card-content{padding:14px 6vw 20px;}
-    .locket{width:clamp(90px, 18vh, 140px); height:clamp(90px, 18vh, 140px); margin-bottom:10px;}
+    .card-content{padding:14px 6cqw 20px;}
+    .locket{margin-bottom:10px;}
     .host-sub{margin:2px 0 10px;}
     .message{margin:0 0 14px;}
     .divider{margin:0 0 14px;}
@@ -351,15 +378,13 @@
     .signature{margin-top:14px;}
   }
 
-  /* Tablets e telas médias: cartão um pouco mais largo, texto com mais respiro */
+  /* Tablets e telas médias: um pouco mais de respiro */
   @media (min-width:640px) and (min-height:700px){
-    .card-content{padding:44px 8vw 48px;}
-    .message{max-width:360px;}
+    .card-content{padding:44px 8cqw 48px;}
   }
 
   @media (max-width:420px){
     .info{gap:16px 24px;}
-    .locket{width:130px;height:130px;}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -383,14 +408,13 @@
       </div>
 
       <h1 class="host-name">Sophia</h1>
-      <p></p>
       <p class="host-sub">15 anos</p>
 
       <p class="eyebrow">Um convite especial para</p>
       <h2 class="guest-name" id="guestName">Você</h2>
 
       <p class="message">
-        “Quero convidar você para um momento muito especial: a minha festa de 15 anos! Espero contar com a sua presença para celebrarmos juntos essa noite inesquecível.”
+        "Quero convidar você para um momento muito especial: a minha festa de 15 anos! Espero contar com a sua presença para celebrarmos juntos essa noite inesquecível."
       </p>
 
       <div class="divider"><span>✦</span></div>
