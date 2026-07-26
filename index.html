@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convite — 15 anos da Sophia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Parisienne&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-light:   #f5eef8;
+    --lilac-pale: #ead9f0;
+    --lilac:      #c9a3d8;
+    --lilac-deep: #8a5f9c;
+    --plum-text:  #4a2f57;
+    --gold:       #b6924f;
+    --gold-soft:  #d8b978;
+    --ivory:      #fffaf4;
+    --scrim: rgba(245,238,248,.82);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-light);}
+  body{
+    font-family:'Jost',sans-serif;
+    color:var(--plum-text);
+    overflow-x:hidden;
+  }
+
+  .hero{
+    position:relative;
+    width:100%;
+    height:100dvh;
+    min-height:560px;
+    overflow:hidden;
+    background:var(--bg-light);
+  }
+
+  .hero video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+  }
+
+  .sound-toggle{
+    position:absolute;
+    top:20px; right:20px;
+    z-index:5;
+    width:42px; height:42px;
+    border-radius:50%;
+    border:1px solid rgba(74,47,87,.35);
+    background:rgba(255,255,255,.5);
+    backdrop-filter:blur(6px);
+    color:var(--plum-text);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    transition:opacity .6s ease, background .3s ease;
+    opacity:.9;
+  }
+  .sound-toggle:hover{background:rgba(255,255,255,.75);}
+
+  .skip-hint{
+    position:absolute;
+    bottom:22px; left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:rgba(74,47,87,.7);
+    opacity:0;
+    animation:hintIn 1s ease forwards 1.6s;
+    pointer-events:none;
+  }
+  @keyframes hintIn{to{opacity:1;}}
+
+  .invite-overlay{
+    position:absolute;
+    inset:0;
+    z-index:3;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:6vh 6vw 5vh;
+    overflow-y:auto;
+    background:
+      radial-gradient(120% 90% at 50% 10%, rgba(234,217,240,.35), transparent 60%),
+      linear-gradient(to top, var(--scrim) 0%, rgba(245,238,248,.72) 40%, rgba(245,238,248,.35) 68%, rgba(245,238,248,.1) 88%);
+    --ov-opacity: 0;
+    --ov-scale: 0.32;
+    opacity:var(--ov-opacity);
+    transform:scale(var(--ov-scale));
+    transform-origin:center center;
+    pointer-events:none;
+    cursor:default;
+    will-change:transform, opacity;
+  }
+  .invite-overlay.show{pointer-events:auto;}
+
+  .locket{
+    width:clamp(150px, 24vw, 220px);
+    height:clamp(150px, 24vw, 220px);
+    border-radius:50%;
+    padding:5px;
+    background:linear-gradient(155deg, var(--gold-soft), var(--gold) 55%, #8a6c3d);
+    box-shadow:0 10px 34px rgba(90,63,94,.28);
+    margin-bottom:16px;
+  }
+  .locket img{
+    width:100%;height:100%;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid var(--bg-light);
+    display:block;
+  }
+
+  .host-name{
+    font-family:'Parisienne',cursive;
+    font-size:clamp(52px, 12vw, 92px);
+    line-height:1;
+    margin:0;
+    color:var(--lilac-deep);
+    text-shadow:0 2px 14px rgba(138,95,156,.18);
+  }
+
+  .host-sub{
+    font-family:'Jost',sans-serif;
+    font-size:13px;
+    letter-spacing:.5em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:2px 0 20px;
+  }
+
+  .eyebrow{
+    font-family:'Jost',sans-serif;
+    font-size:12px;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    color:var(--lilac-deep);
+    margin:0 0 6px;
+  }
+
+  .guest-name{
+    font-family:'Parisienne',cursive;
+    font-size:clamp(26px, 5.5vw, 40px);
+    line-height:1.1;
+    margin:0 0 14px;
+    color:var(--plum-text);
+  }
+
+  .message{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(17px, 2.6vw, 22px);
+    line-height:1.55;
+    max-width:520px;
+    color:var(--plum-text);
+    margin:0 0 22px;
+  }
+
+  .divider{
+    display:flex; align-items:center; gap:12px;
+    color:var(--gold);
+    margin:0 0 22px;
+  }
+  .divider::before, .divider::after{
+    content:'';
+    width:44px; height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .divider span{font-size:18px;}
+
+  .info{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:24px 40px;
+    margin:0 0 26px;
+  }
+  .info-item{max-width:280px;}
+  .info-item .label{
+    font-size:11px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:6px;
+  }
+  .info-item .value{
+    font-family:'Cormorant Garamond',serif;
+    font-size:19px;
+    line-height:1.4;
+    color:var(--plum-text);
+  }
+  .info-item .value.sub-value{
+    font-size:15px;
+    color:var(--lilac-deep);
+    margin-top:2px;
+  }
+
+  .gifts{
+    margin:0 0 30px;
+    max-width:460px;
+  }
+  .gifts .label{
+    font-size:11px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:12px;
+  }
+  .gift-list{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
+    list-style:none; margin:0; padding:0;
+  }
+  .gift-list li{
+    font-family:'Cormorant Garamond',serif;
+    font-size:16px;
+    color:var(--lilac-deep);
+    border:1px solid var(--lilac);
+    background:rgba(255,255,255,.55);
+    padding:7px 18px;
+    border-radius:999px;
+  }
+
+  .cta{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 30px;
+    border-radius:999px;
+    border:1px solid var(--gold);
+    color:var(--ivory);
+    background:linear-gradient(160deg, var(--lilac-deep), #6f4a7f);
+    font-family:'Jost',sans-serif;
+    font-size:14px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    text-decoration:none;
+    font-weight:500;
+    box-shadow:0 10px 26px rgba(138,95,156,.32);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .cta:hover{transform:translateY(-2px); box-shadow:0 14px 30px rgba(138,95,156,.4);}
+  .cta svg{width:18px;height:18px;fill:var(--ivory);}
+
+  .signature{
+    margin-top:22px;
+    font-family:'Jost',sans-serif;
+    font-size:12px;
+    letter-spacing:.1em;
+    color:var(--lilac-deep);
+  }
+
+  @media (max-width:420px){
+    .info{gap:16px 24px;}
+    .locket{width:130px;height:130px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .invite-overlay{transition:none !important;}
+    .skip-hint{animation:none; opacity:1;}
+  }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <video id="inviteVideo" src="video.mp4" muted playsinline autoplay preload="auto"></video>
+
+  <button class="sound-toggle" id="soundToggle" aria-label="Ativar som">🔇</button>
+  <div class="skip-hint" id="skipHint">toque para continuar</div>
+
+  <div class="invite-overlay" id="overlay">
+    <div class="locket">
+      <img src="sofia.jpg" alt="Foto da aniversariante Sophia">
+    </div>
+
+    <h1 class="host-name">Sophia</h1>
+    <p></p>
+    <p class="host-sub">15 anos</p>
+
+    <p class="eyebrow">Um convite especial para</p>
+    <h2 class="guest-name" id="guestName">Você</h2>
+
+    <p class="message">
+      “Quero convidar você para um momento muito especial: a minha festa de 15 anos! Espero contar com a sua presença para celebrarmos juntos essa noite inesquecível.”
+    </p>
+
+    <div class="divider"><span>✦</span></div>
+
+    <div class="info">
+      <div class="info-item">
+        <div class="label">Data</div>
+        <div class="value">18 de setembro de 2026</div>
+        <div class="value">19h</div>
+      </div>
+      <div class="info-item">
+        <div class="label">Endereço</div>
+        <div class="value">SINPROSAN<br>Alameda 31, 181 – Aeroporto Velho</div>
+      </div>
+    </div>
+
+    <div class="gifts">
+      <div class="label">Opções de presente</div>
+      <ul class="gift-list">
+        <li>Roupas — Tam. M ou 38</li>
+        <li>Maquiagem</li>
+        <li>Sapato nº 38</li>
+        <li>Bolsa</li>
+        <li>Acessórios</li>
+      </ul>
+    </div>
+
+    <a class="cta" id="confirmBtn" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 32 32"><path d="M16.004 3C9.376 3 4 8.373 4 15c0 2.383.688 4.607 1.875 6.478L4 29l7.72-1.837A11.94 11.94 0 0 0 16.004 27C22.63 27 28 21.627 28 15S22.63 3 16.004 3zm0 21.7a9.63 9.63 0 0 1-4.92-1.35l-.353-.21-4.58 1.09 1.12-4.46-.23-.365A9.66 9.66 0 1 1 25.66 15c0 5.354-4.34 9.7-9.656 9.7zm5.29-7.24c-.29-.145-1.71-.845-1.975-.94-.265-.096-.458-.145-.652.145-.193.29-.747.94-.916 1.134-.168.193-.337.217-.626.072-.29-.145-1.223-.45-2.33-1.436-.86-.767-1.44-1.715-1.61-2.005-.168-.29-.018-.446.127-.59.13-.13.29-.338.435-.507.145-.168.193-.29.29-.483.096-.193.048-.363-.024-.507-.072-.145-.652-1.57-.894-2.15-.235-.564-.474-.488-.652-.497-.168-.008-.36-.01-.554-.01-.193 0-.507.072-.773.363-.265.29-1.012.99-1.012 2.414 0 1.424 1.036 2.8 1.18 2.994.145.193 2.04 3.115 4.945 4.368.69.298 1.23.476 1.65.61.693.22 1.323.19 1.822.115.556-.083 1.71-.7 1.952-1.375.242-.676.242-1.255.169-1.375-.072-.12-.265-.193-.555-.338z"/></svg>
+      Confirmar presença
+    </a>
+
+    <div class="signature">com carinho, Sophia</div>
+  </div>
+</section>
+
+<script>
+(function(){
+  // ---------- CONFIGURAÇÃO ----------
+  const CONFIG = {
+    whatsappNumber: "559391256955",   // +55 93 9125-6955
+    hostFirstName: "Sophia",
+    fallbackGuestName: "Você",
+    // Janela do vídeo (em segundos) em que o convite "cresce" na tela,
+    // acompanhando o papel saindo do envelope até ocupar a tela cheia.
+    revealStart: 5.4,
+    revealFull: 9.6
+  };
+  // -----------------------------------
+
+  const params = new URLSearchParams(window.location.search);
+  const rawName = params.get('nome') || params.get('convidado') || '';
+  const guestName = rawName.trim() ? rawName.trim() : CONFIG.fallbackGuestName;
+
+  const nameEl = document.getElementById('guestName');
+  nameEl.textContent = guestName;
+
+  const msg = `Oi! Aqui é ${guestName}. Recebi o convite e confirmo presença nos 15 anos da ${CONFIG.hostFirstName}!`;
+  const confirmBtn = document.getElementById('confirmBtn');
+  confirmBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+
+  document.title = `Convite para ${guestName} — 15 anos da ${CONFIG.hostFirstName}`;
+
+  const video = document.getElementById('inviteVideo');
+  const overlay = document.getElementById('overlay');
+  const hero = document.getElementById('hero');
+  const skipHint = document.getElementById('skipHint');
+  const soundToggle = document.getElementById('soundToggle');
+
+  const MIN_SCALE = 0.3;
+  const MAX_SCALE = 1;
+  let finalized = false;
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  function smoothstep(t){ return t * t * (3 - 2 * t); }
+
+  function applyProgress(t){
+    const eased = smoothstep(clamp(t, 0, 1));
+    overlay.style.setProperty('--ov-opacity', eased.toFixed(3));
+    overlay.style.setProperty('--ov-scale', (MIN_SCALE + eased * (MAX_SCALE - MIN_SCALE)).toFixed(3));
+
+    if (eased >= 0.999 && !finalized) {
+      finalized = true;
+      overlay.classList.add('show');
+      skipHint.style.display = 'none';
+      try { video.pause(); } catch(e){}
+    }
+  }
+
+  // Acompanha o tempo do vídeo quadro a quadro para crescer junto com o papel
+  function loop(){
+    if (finalized) return;
+    const span = CONFIG.revealFull - CONFIG.revealStart;
+    const t = (video.currentTime - CONFIG.revealStart) / span;
+    applyProgress(t);
+    requestAnimationFrame(loop);
+  }
+
+  video.addEventListener('playing', function(){
+    if (!finalized) requestAnimationFrame(loop);
+  });
+
+  video.addEventListener('ended', function(){
+    applyProgress(1);
+  });
+
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyProgress(1);
+  }
+
+  // Toque/clique no vídeo antes do fim pula direto para o convite em tela cheia
+  hero.addEventListener('click', function(e){
+    if (e.target === soundToggle) return;
+    if (!finalized) applyProgress(1);
+  });
+
+  // Tenta iniciar o vídeo (autoplay pode ser bloqueado em alguns navegadores)
+  video.play().catch(function(){
+    // Se o autoplay for bloqueado, revela o convite direto em tela cheia
+    applyProgress(1);
+  });
+
+  let muted = true;
+  soundToggle.addEventListener('click', function(){
+    muted = !muted;
+    video.muted = muted;
+    soundToggle.textContent = muted ? '🔇' : '🔊';
+    soundToggle.setAttribute('aria-label', muted ? 'Ativar som' : 'Silenciar');
+  });
+})();
+</script>
+</body>
+</html>
