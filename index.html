@@ -403,9 +403,8 @@
 
 <section class="hero" id="hero">
   <video id="inviteVideo" src="video.mp4" muted playsinline autoplay preload="auto"></video>
-  <audio id="bgMusic" src="musica.mp3" loop preload="none" muted></audio>
 
-  <button class="sound-toggle" id="soundToggle" aria-label="Ativar música">🔇</button>
+  <button class="sound-toggle" id="soundToggle" aria-label="Ativar som">🔇</button>
   <div class="skip-hint" id="skipHint">toque para continuar</div>
 
   <div class="invite-overlay" id="overlay">
@@ -491,7 +490,6 @@
   const hero = document.getElementById('hero');
   const skipHint = document.getElementById('skipHint');
   const soundToggle = document.getElementById('soundToggle');
-  const bgMusic = document.getElementById('bgMusic');
 
   const MIN_SCALE = 0.3;
   const MAX_SCALE = 1;
@@ -509,7 +507,6 @@
       finalized = true;
       overlay.classList.add('show');
       skipHint.style.display = 'none';
-      try { video.pause(); } catch(e){}
     }
   }
 
@@ -526,61 +523,45 @@
     if (!finalized) requestAnimationFrame(loop);
   });
 
-  video.addEventListener('ended', function(){
-    applyProgress(1);
-  });
-
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     applyProgress(1);
   }
 
-  // ---------- Música de fundo ----------
-  // O áudio NÃO tenta autoplay em nenhum momento — ele fica parado, sem
-  // sequer baixar o arquivo (preload="none"), até que a pessoa dê o
-  // primeiro toque/clique real na tela. Isso evita que o áudio dispute
-  // com o vídeo pela permissão de autoplay do navegador (o que estava
-  // travando o vídeo e as transições) e também evita gastar dados/banda
-  // baixando música antes de ser necessário.
-  let audioEnabled = true;
-  let audioUnlocked = false;
+  // ---------- Som do vídeo ----------
+  // Todo navegador exige que o vídeo comece MUDO para o autoplay funcionar.
+  // O som real do vídeo é liberado automaticamente no primeiro toque/clique
+  // da pessoa na tela — não precisa de nenhuma ação extra dela além de abrir
+  // o convite normalmente.
+  let soundUnlocked = false;
 
   function updateSoundIcon(){
-    soundToggle.textContent = (audioEnabled && audioUnlocked) ? '🔊' : '🔇';
-    soundToggle.setAttribute('aria-label', (audioEnabled && audioUnlocked) ? 'Silenciar música' : 'Ativar música');
+    soundToggle.textContent = video.muted ? '🔇' : '🔊';
+    soundToggle.setAttribute('aria-label', video.muted ? 'Ativar som' : 'Silenciar');
   }
   updateSoundIcon();
 
-  function unlockAudio(){
-    if (audioUnlocked || !audioEnabled) return;
-    audioUnlocked = true;
-    bgMusic.muted = false;
-    bgMusic.volume = 1;
-    bgMusic.play().catch(function(){
-      // Se ainda assim for bloqueado, tenta novamente no próximo toque
-      audioUnlocked = false;
-    });
+  function unlockSound(){
+    if (soundUnlocked) return;
+    soundUnlocked = true;
+    video.muted = false;
+    video.volume = 1;
+    // Alguns navegadores exigem play() novamente após tirar o mute
+    video.play().catch(function(){});
     updateSoundIcon();
   }
 
-  // Só reage a gestos reais do usuário (exigência dos navegadores para som audível)
+  // Libera o som no primeiro gesto real do usuário em qualquer lugar da tela
   ['click','touchstart','touchend','keydown'].forEach(function(evt){
-    document.addEventListener(evt, unlockAudio, { passive:true });
+    document.addEventListener(evt, unlockSound, { passive:true });
   });
 
   soundToggle.addEventListener('click', function(e){
     e.stopPropagation();
-    if (!audioUnlocked){
-      unlockAudio();
+    if (!soundUnlocked){
+      unlockSound();
       return;
     }
-    if (bgMusic.muted || bgMusic.paused){
-      audioEnabled = true;
-      bgMusic.muted = false;
-      bgMusic.play().catch(function(){});
-    } else {
-      audioEnabled = false;
-      bgMusic.muted = true;
-    }
+    video.muted = !video.muted;
     updateSoundIcon();
   });
 
