@@ -403,9 +403,9 @@
 
 <section class="hero" id="hero">
   <video id="inviteVideo" src="video.mp4" muted playsinline autoplay preload="auto"></video>
-  <audio id="bgMusic" src="musica.mp3" loop preload="auto" autoplay muted playsinline></audio>
+  <audio id="bgMusic" src="musica.mp3" loop preload="none" muted></audio>
 
-  <button class="sound-toggle" id="soundToggle" aria-label="Silenciar música">🔊</button>
+  <button class="sound-toggle" id="soundToggle" aria-label="Ativar música">🔇</button>
   <div class="skip-hint" id="skipHint">toque para continuar</div>
 
   <div class="invite-overlay" id="overlay">
@@ -535,54 +535,48 @@
   }
 
   // ---------- Música de fundo ----------
-  // NENHUM navegador (Chrome, Safari, WhatsApp in-app, etc.) permite que um
-  // site toque som audível sem antes haver um toque/clique real da pessoa —
-  // isso é uma trava de segurança do próprio navegador, nenhum código
-  // consegue contornar isso. O que dá pra fazer, e já está feito abaixo, é
-  // deixar o áudio tocando mudo desde o primeiro instante (isso É permitido
-  // sempre) e destravar o som no exato momento do primeiro toque na tela —
-  // sem nenhum atraso de carregamento, porque o áudio já está tocando.
+  // O áudio NÃO tenta autoplay em nenhum momento — ele fica parado, sem
+  // sequer baixar o arquivo (preload="none"), até que a pessoa dê o
+  // primeiro toque/clique real na tela. Isso evita que o áudio dispute
+  // com o vídeo pela permissão de autoplay do navegador (o que estava
+  // travando o vídeo e as transições) e também evita gastar dados/banda
+  // baixando música antes de ser necessário.
   let audioEnabled = true;
+  let audioUnlocked = false;
 
   function updateSoundIcon(){
-    soundToggle.textContent = audioEnabled ? '🔊' : '🔇';
-    soundToggle.setAttribute('aria-label', audioEnabled ? 'Silenciar música' : 'Ativar música');
+    soundToggle.textContent = (audioEnabled && audioUnlocked) ? '🔊' : '🔇';
+    soundToggle.setAttribute('aria-label', (audioEnabled && audioUnlocked) ? 'Silenciar música' : 'Ativar música');
   }
   updateSoundIcon();
 
-  // Garante que o áudio mudo comece a tocar (o atributo autoplay+muted na
-  // tag já faz isso sozinho na maioria dos navegadores; isto é reforço)
-  bgMusic.play().catch(function(){});
-
   function unlockAudio(){
-    if (!audioEnabled) return;
-    if (bgMusic.paused){
-      bgMusic.play().catch(function(){});
-    }
+    if (audioUnlocked || !audioEnabled) return;
+    audioUnlocked = true;
     bgMusic.muted = false;
     bgMusic.volume = 1;
+    bgMusic.play().catch(function(){
+      // Se ainda assim for bloqueado, tenta novamente no próximo toque
+      audioUnlocked = false;
+    });
+    updateSoundIcon();
   }
 
-  // Tenta destravar em vários momentos do carregamento (não custa nada tentar)
-  document.addEventListener('DOMContentLoaded', unlockAudio);
-  window.addEventListener('load', unlockAudio);
-  window.addEventListener('pageshow', unlockAudio);
-  document.addEventListener('visibilitychange', function(){
-    if (document.visibilityState === 'visible') unlockAudio();
-  });
-  video.addEventListener('loadeddata', unlockAudio);
-  video.addEventListener('playing', unlockAudio);
-
-  // O primeiro toque/clique real em qualquer lugar da tela destrava o som
-  ['click','touchstart','touchend','keydown','scroll'].forEach(function(evt){
+  // Só reage a gestos reais do usuário (exigência dos navegadores para som audível)
+  ['click','touchstart','touchend','keydown'].forEach(function(evt){
     document.addEventListener(evt, unlockAudio, { passive:true });
   });
 
   soundToggle.addEventListener('click', function(e){
     e.stopPropagation();
+    if (!audioUnlocked){
+      unlockAudio();
+      return;
+    }
     if (bgMusic.muted || bgMusic.paused){
       audioEnabled = true;
-      unlockAudio();
+      bgMusic.muted = false;
+      bgMusic.play().catch(function(){});
     } else {
       audioEnabled = false;
       bgMusic.muted = true;
