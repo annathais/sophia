@@ -402,7 +402,7 @@
 <body>
 
 <section class="hero" id="hero">
-  <video id="inviteVideo" src="video.mp4" muted playsinline autoplay preload="auto"></video>
+  <video id="inviteVideo" src="video.mp4" muted autoplay playsinline webkit-playsinline preload="metadata"></video>
   <audio id="bgMusic" src="musica.mp3" loop preload="none" muted></audio>
 
   <button class="sound-toggle" id="soundToggle" aria-label="Ativar música">🔇</button>
@@ -487,6 +487,11 @@
   document.title = `Convite para ${guestName} — 15 anos da ${CONFIG.hostFirstName}`;
 
   const video = document.getElementById('inviteVideo');
+
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  video.muted = true;
+
   const overlay = document.getElementById('overlay');
   const hero = document.getElementById('hero');
   const skipHint = document.getElementById('skipHint');
@@ -515,6 +520,7 @@
 
   // Acompanha o tempo do vídeo quadro a quadro para crescer junto com o papel
   function loop(){
+    if(document.hidden) return;
     if (finalized) return;
     const span = CONFIG.revealFull - CONFIG.revealStart;
     const t = (video.currentTime - CONFIG.revealStart) / span;
@@ -552,21 +558,27 @@
   updateSoundIcon();
 
   function unlockAudio(){
-    if (audioUnlocked || !audioEnabled) return;
+    if(audioUnlocked || !audioEnabled)
+      return;
     audioUnlocked = true;
+    // começa o download somente agora
+    bgMusic.load();
     bgMusic.muted = false;
     bgMusic.volume = 1;
     bgMusic.play().catch(function(){
-      // Se ainda assim for bloqueado, tenta novamente no próximo toque
       audioUnlocked = false;
     });
     updateSoundIcon();
   }
 
-  // Só reage a gestos reais do usuário (exigência dos navegadores para som audível)
-  ['click','touchstart','touchend','keydown'].forEach(function(evt){
-    document.addEventListener(evt, unlockAudio, { passive:true });
-  });
+  document.addEventListener(
+    "pointerdown",
+    unlockAudio,
+    {
+        once:true,
+        passive:true
+    }
+  );
 
   soundToggle.addEventListener('click', function(e){
     e.stopPropagation();
@@ -591,10 +603,19 @@
     if (!finalized) applyProgress(1);
   });
 
-  // Tenta iniciar o vídeo (autoplay pode ser bloqueado em alguns navegadores)
+  video.load();
+
   video.play().catch(function(){
-    // Se o autoplay for bloqueado, revela o convite direto em tela cheia
-    applyProgress(1);
+    function startVideo(){
+        video.play().then(function(){
+            document.removeEventListener("pointerdown", startVideo);
+        }).catch(function(){});
+    }
+    document.addEventListener(
+        "pointerdown",
+        startVideo,
+        { once:true }
+    );
   });
 })();
 </script>
